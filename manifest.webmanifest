@@ -1,0 +1,12 @@
+{
+  "name": "كراسة تحضير",
+  "short_name": "كراسة",
+  "description": "مكتبة الكتب المدرسية وتحضير الدروس",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f8f7",
+  "theme_color": "#0f766e"
+}
