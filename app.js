@@ -3,7 +3,7 @@ import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168
 pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
 
 const DB_NAME = "korasat-tahdir-db";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const STORE = "books";
 const $ = (id) => document.getElementById(id);
 let selectedBookId = null;
@@ -16,6 +16,7 @@ function openDB() {
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "id" });
+      if (!db.objectStoreNames.contains(PLAN_STORE)) db.createObjectStore(PLAN_STORE, { keyPath: "id" });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -34,6 +35,18 @@ async function dbAction(mode, action) {
 const getAllBooks = () => dbAction("readonly", store => store.getAll());
 const saveBook = book => dbAction("readwrite", store => store.put(book));
 const deleteBook = id => dbAction("readwrite", store => store.delete(id));
+async function planAction(mode, action) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(PLAN_STORE, mode);
+    const request = action(tx.objectStore(PLAN_STORE));
+    tx.oncomplete = () => { db.close(); resolve(request?.result); };
+    tx.onerror = () => { db.close(); reject(tx.error); };
+  });
+}
+const getAllPlans = () => planAction("readonly", store => store.getAll());
+const savePlanRecord = plan => planAction("readwrite", store => store.put(plan));
+const deletePlanRecord = id => planAction("readwrite", store => store.delete(id));
 
 function escapeHTML(value = "") {
   return String(value).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
@@ -44,6 +57,40 @@ function setStatus(message, isError = false) {
 }
 function bytesLabel(bytes) {
   return bytes < 1024 * 1024 ? Math.round(bytes / 1024) + " كيلوبايت" : (bytes / 1024 / 1024).toFixed(1) + " ميغابايت";
+}
+function renderSavedPlans() {
+  const host = $("savedPlans");
+  if (!host) return;
+  host.innerHTML = "";
+  if (!savedPlans.length) {
+    host.innerHTML = '<p class="hint">لم تحفظي تحضيراً بعد. بعد إنشاء الدرس اضغطي «حفظ في كراساتي».</p>';
+    return;
+  }
+  savedPlans.sort((a, b) => b.createdAt - a.createdAt).forEach(plan => {
+    const row = document.createElement("div");
+    row.className = "book-item";
+    row.innerHTML = '<span>📝</span><span class="book-name"></span><small></small><button class="secondary open-plan">فتح</button><button class="quiet delete-plan">حذف</button>';
+    row.querySelector(".book-name").textContent = plan.title;
+    row.querySelector("small").textContent = new Date(plan.createdAt).toLocaleDateString("ar");
+    row.querySelector(".open-plan").addEventListener("click", () => {
+      const container = document.createElement("div");
+      container.innerHTML = plan.html;
+      container.querySelectorAll("script,iframe,object,embed").forEach(el => el.remove());
+      container.querySelectorAll("*").forEach(el => [...el.attributes].forEach(attr => {
+        if (/^on/i.test(attr.name) || attr.name === "srcdoc") el.removeAttribute(attr.name);
+      }));
+      $("planOutput").innerHTML = container.innerHTML;
+      $("planSection").classList.remove("hidden");
+      $("planSection").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+    row.querySelector(".delete-plan").addEventListener("click", async () => {
+      if (!confirm("حذف هذا التحضير المحفوظ؟")) return;
+      await deletePlanRecord(plan.id);
+      savedPlans = savedPlans.filter(item => item.id !== plan.id);
+      renderSavedPlans();
+    });
+    host.appendChild(row);
+  });
 }
 function renderLibrary() {
   const host = $("libraryList");
@@ -192,6 +239,20 @@ $("makePlan").addEventListener("click", () => {
   from = Math.min(from, to);
   renderPlan(buildPlan(book, from, to));
 });
+$("savePlan").addEventListener("click", async () => {
+  const title = $("planOutput").querySelector(".plan-header h3")?.textContent?.trim() || $("lessonTitle").value.trim() || "تحضير الدرس";
+  if (!$("planOutput").innerHTML.trim()) return;
+  const record = { id: crypto.randomUUID(), title, html: $("planOutput").innerHTML, createdAt: Date.now() };
+  try {
+    await savePlanRecord(record);
+    savedPlans = await getAllPlans();
+    renderSavedPlans();
+    setStatus("تم حفظ التحضير في كراساتي على هذا الجهاز.");
+  } catch (error) {
+    console.error(error);
+    setStatus("تعذّر حفظ التحضير. قد تكون مساحة التخزين ممتلئة.", true);
+  }
+});
 $("printPlan").addEventListener("click", () => window.print());
 $("downloadPlan").addEventListener("click", () => {
   const title = $("lessonTitle").value.trim() || "تحضير الدرس";
@@ -220,7 +281,9 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 (async () => {
   try {
     books = await getAllBooks();
+    savedPlans = await getAllPlans();
     renderLibrary();
+    renderSavedPlans();
   } catch (error) {
     setStatus("التخزين المحلي غير متاح في هذا المتصفح.", true);
   }
