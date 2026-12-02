@@ -5,9 +5,11 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs
 const DB_NAME = "korasat-tahdir-db";
 const DB_VERSION = 2;
 const STORE = "books";
+const PLAN_STORE = "plans";
 const $ = (id) => document.getElementById(id);
 let selectedBookId = null;
 let books = [];
+let savedPlans = [];
 let deferredInstall = null;
 
 function openDB() {
