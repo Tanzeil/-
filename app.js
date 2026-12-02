@@ -206,7 +206,9 @@ function buildPlan(book, pageFrom, pageTo) {
     "أن يجيب عن أسئلة تقيس الفهم والتطبيق."
   ];
   const sourceShort = source.trim() || "لم يتوفر نص مستخرج من الصفحات المحددة. افتحي الكتاب وحددي صفحات تحتوي نصاً واضحاً، أو اكتبي محتوى الدرس في الملاحظات.";
-  return { title, subject, grade, unit, lesson, notes, pageFrom, pageTo, objectives, source: sourceShort, sourcePages };
+  const sentenceCandidates = sourcePages.flatMap(page => (page.text || "").split(/[.!؟?؛\\n]+/).map(sentence => sentence.trim()).filter(sentence => sentence.length >= 24 && sentence.length <= 260));
+  const questions = sentenceCandidates.slice(0, 5).map((sentence, index) => "السؤال " + (index + 1) + ": ما الفكرة أو المعلومة التي توضحها العبارة التالية؟ «" + sentence + "»");
+  return { title, subject, grade, unit, lesson, notes, pageFrom, pageTo, objectives, source: sourceShort, sourcePages, questions };
 }
 function block(title, body) {
   return '<section class="plan-block"><h4>' + escapeHTML(title) + '</h4>' + body + '</section>';
@@ -221,7 +223,8 @@ function renderPlan(plan) {
     block("الأهداف التعليمية", objectives),
     block("التهيئة والتمهيد", '<p contenteditable="true">أبدأ بسؤال مشوّق مرتبط بخبرة التلاميذ، وأعرض صورة أو موقفاً من الحياة اليومية له علاقة بموضوع الدرس.</p><p contenteditable="true">أستمع إلى إجاباتهم وأربطها بعنوان الدرس.</p>'),
     block("عرض الدرس وشرحه", '<p contenteditable="true">أقرأ الجزء المحدد من الكتاب، ثم أشرح الفكرة خطوة بخطوة بلغة بسيطة، وأتوقف عند المفردات الجديدة وأطلب من التلاميذ إعادة شرحها بأمثلتهم.</p><p contenteditable="true">أستخدم أمثلة من النص ومثالاً إضافياً من البيئة المحيطة.</p>'),
-    block("الحوار والأسئلة الصفية", '<ul contenteditable="true"><li>ماذا فهمنا من الفقرة الأولى؟</li><li>لماذا تحدث هذه الظاهرة / ما سبب هذه الفكرة؟</li><li>هل يمكن إعطاء مثال آخر؟</li><li>كيف نستخدم ما تعلمناه في حياتنا؟</li></ul>'),
+    block("أسئلة مرتبطة بنص الكتاب", plan.questions.length ? "<ol>" + plan.questions.map(question => "<li contenteditable=\"true\">" + escapeHTML(question) + "<p>الإجابة: ....................................</p></li>").join("") + "</ol>" : '<p>لم يُستخرج نص كافٍ لتكوين أسئلة من الكتاب. يمكن كتابة الأسئلة يدوياً هنا.</p>'),
+    block("الحوار والأسئلة الصفية", '<ul contenteditable="true"><li>ماذا فهمنا من الفقرة؟</li><li>ما الدليل من الكتاب على إجابتك؟</li><li>هل يمكن إعطاء مثال آخر؟</li><li>كيف نستخدم ما تعلمناه في حياتنا؟</li></ul>'),
     block("النشاط التطبيقي", '<p contenteditable="true">نشاط جماعي: تعمل كل مجموعة على استخراج فكرة أو مثال من النص، ثم تعرضه أمام الصف.</p><p contenteditable="true">نشاط فردي: ينجز كل متعلم سؤالاً قصيراً للتأكد من فهمه.</p>'),
     block("التقويم", '<ul contenteditable="true"><li>اذكر الفكرة الأساسية للدرس.</li><li>اشرح مفهوماً جديداً بكلماتك.</li><li>طبّق ما تعلمته في مثال.</li></ul>'),
     block("الواجب المنزلي", '<p contenteditable="true">قراءة الجزء المحدد من الكتاب، ثم كتابة إجابة عن سؤال تطبيقي من الدرس.</p>'),
