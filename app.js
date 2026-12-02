@@ -206,7 +206,7 @@ function buildPlan(book, pageFrom, pageTo) {
     "أن يجيب عن أسئلة تقيس الفهم والتطبيق."
   ];
   const sourceShort = source.trim() || "لم يتوفر نص مستخرج من الصفحات المحددة. افتحي الكتاب وحددي صفحات تحتوي نصاً واضحاً، أو اكتبي محتوى الدرس في الملاحظات.";
-  const sentenceCandidates = sourcePages.flatMap(page => (page.text || "").split(/[.!؟?؛\\n]+/).map(sentence => sentence.trim()).filter(sentence => sentence.length >= 24 && sentence.length <= 260));
+  const sentenceCandidates = sourcePages.flatMap(page => (page.text || "").split(/[.!؟?؛\n]+/).map(sentence => sentence.trim()).filter(sentence => sentence.length >= 24 && sentence.length <= 260));
   const questions = sentenceCandidates.slice(0, 5).map((sentence, index) => "السؤال " + (index + 1) + ": ما الفكرة أو المعلومة التي توضحها العبارة التالية؟ «" + sentence + "»");
   return { title, subject, grade, unit, lesson, notes, pageFrom, pageTo, objectives, source: sourceShort, sourcePages, questions };
 }
