@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="كراسة تحضير — تحضير الدروس من الكتب المدرسية">
+  <title>كراسة تحضير</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">ك</div>
+    <div><h1>كراسة تحضير</h1><p>حضّري درسك من كتابك خطوة بخطوة</p></div>
+    <button id="installBtn" class="quiet hidden">تثبيت التطبيق</button>
+  </header>
+  <main class="container">
+    <section class="intro card">
+      <div>
+        <span class="eyebrow">مساعد المعلمة</span>
+        <h2>كتابك في مكان واحد، وتحضيرك جاهز للطباعة</h2>
+        <p>ارفعي الكتاب مرة واحدة، ثم اختاري الوحدة والدرس أو الصفحات المطلوبة.</p>
+      </div>
+      <div class="book-illustration" aria-hidden="true">📚</div>
+    </section>
+    <section class="card">
+      <div class="section-heading"><span class="step">١</span><div><h2>مكتبتي</h2><p>أضيفي كتاباً بصيغة PDF أو ملف نصي.</p></div></div>
+      <label class="upload-zone" for="bookFile">
+        <span class="upload-icon">＋</span><strong>اختاري كتاباً من الهاتف</strong>
+        <small>PDF أو TXT — يُحفظ داخل هذا المتصفح على جهازك</small>
+        <input id="bookFile" type="file" accept=".pdf,.txt,application/pdf,text/plain">
+      </label>
+      <div id="uploadStatus" class="status" role="status"></div>
+      <div id="libraryList" class="library-list"></div>
+    </section>
+    <section class="card">
+      <div class="section-heading"><span class="step">٢</span><div><h2>بيانات الدرس</h2><p>حددي موضع الدرس في الكتاب.</p></div></div>
+      <div class="form-grid">
+        <label>اسم المادة<input id="subject" placeholder="مثلاً: العلوم"></label>
+        <label>الصف<input id="grade" placeholder="مثلاً: الصف الثالث"></label>
+        <label>الوحدة<input id="unit" placeholder="رقم أو اسم الوحدة"></label>
+        <label>الدرس<input id="lesson" placeholder="رقم أو اسم الدرس"></label>
+        <label>من صفحة<input id="pageFrom" type="number" min="1" placeholder="1"></label>
+        <label>إلى صفحة<input id="pageTo" type="number" min="1" placeholder="1"></label>
+        <label class="full">عنوان الدرس<input id="lessonTitle" placeholder="اكتبي عنوان الدرس"></label>
+        <label class="full">ملاحظات أو احتياجات خاصة<textarea id="notes" rows="3" placeholder="مثلاً: التركيز على نشاط عملي أو مراعاة تفاوت مستويات التلاميذ"></textarea></label>
+      </div>
+      <button id="makePlan" class="primary" disabled>إنشاء تحضير الدرس</button>
+      <p class="hint">يستخدم التحضير النص المستخرج من الصفحات المحددة. هذه النسخة تنشئ تحضيراً منظماً محلياً ولا تدّعي أنها خدمة ذكاء اصطناعي متصلة.</p>
+    </section>
+    <section id="planSection" class="card hidden">
+      <div class="section-heading"><span class="step">٣</span><div><h2>تحضير الدرس</h2><p>راجعيه وعدّليه ثم اطبعيه.</p></div></div>
+      <div id="planOutput"></div>
+      <div class="actions"><button id="printPlan" class="primary">طباعة / حفظ PDF</button><button id="downloadPlan" class="secondary">تنزيل التحضير HTML</button></div>
+    </section>
+  </main>
+  <footer>كراسة تحضير · نسخة أولية تعمل داخل المتصفح</footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
